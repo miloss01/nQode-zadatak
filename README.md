@@ -63,38 +63,35 @@ The script processes all 40 claims and writes the output to `results.csv`.
 
 ## 3. How the Pipeline Arrives at Its Results
 
-The pipeline uses a **hybrid deterministic + AI architecture** to combine fast, exact rule enforcement with contextual document understanding:
-
 1. **Pre-processing & Duplicate Detection (Python):**
    - Reads `claims.csv` and extracts text from every PDF in `documents/` using `pypdf`.
    - Computes both filename frequencies and normalized SHA-256 text fingerprints across all extracted PDFs so duplicate receipts are caught even when submitted under different filenames.
 2. **Policy Evaluation via Structured LLM Output (`gemini-flash-lite-latest`):**
-   - Sends each claim's metadata (`employee`, `submitted_date`, `amount_eur`, `description`), duplicate flags, extracted PDF text, and the 10 company policy rules to Gemini.
+   - Sends each claim's metadata (`employee`, `submitted_date`, `amount_eur`, `description`), duplicate flags, extracted PDF text and policy rules to Gemini.
    - Uses a Pydantic `ExpenseEvaluation` schema to guarantee valid categories (`meal`, `transport`, `accommodation`, `equipment`, `software`, `services`, `other`), two-decimal EUR amounts, valid decisions (`APPROVED`, `REJECTED`, `MANUAL_REVIEW`), and clear explanations (including specific check instructions for `MANUAL_REVIEW`).
    - Multi-line invoices are categorized by the line item with the largest total amount while checking all individual items against policy limits (e.g., alcohol, personal items, per-night hotel caps, and business purpose).
 3. **Post-Validation Guardrails & Rate-Limit Resilience (Python):**
    - Enforces deterministic overrides so credit notes (`amount_eur < 0`) and duplicate submissions always route to `MANUAL_REVIEW` with explicit reviewer notes.
    - Spaces requests at `4.2s` intervals (~14 RPM) to respect free-tier rate limits and uses exponential backoff retries to recover gracefully from temporary HTTP `429` or `503` responses without crashing.
 
+The logic behind processing was that parts of processing that can be done manually in code, meaning, deterministically, should be done in code and not left to LLM to do. Parts that would take too much time to code or practically impossible to code should be left to LLM.
+
 ---
 
 ## 4. What I Would Improve With More Time
 
 - **Multimodal Vision / OCR Fallback for Scanned PDFs:** Currently, the pipeline extracts embedded digital text via `pypdf`. For scanned images or photographed receipts with little or no extractable text, I would detect empty/low-character extractions and pass the PDF page directly to Gemini's multimodal vision input (or run an OCR fallback).
-- **Multi-Currency Conversion & Date Validation:** Add automatic exchange-rate lookup (e.g., ECB rates on the invoice date) for receipts issued in non-EUR currencies (such as RSD, HUF, USD, or GBP), as well as deterministic checks comparing the invoice date against the claim's `submitted_date`.
-- **Two-Stage Line-Item Extraction + Deterministic Rule Engine:** Split processing into (1) structured line-item extraction via Gemini (vendor, date, invoice number, currency, and each line item's category/amount) and (2) a pure Python policy engine that computes totals, per-night hotel averages, and threshold checks deterministically—making threshold math 100% auditable and eliminating LLM arithmetic variance.
-- **Checkpointing & Resumable Runs:** Persist progress incrementally (or cache completed claim IDs) so that if a run is interrupted mid-batch by a network drop or daily quota limit, rerunning resumes from the first unprocessed claim instead of re-spending API quota on already-completed rows.
+- **Multi-Currency Conversion & Date Validation:** Add automatic exchange-rate lookup (e.g., ECB rates on the invoice date) for receipts issued in non-EUR currencies (such as RSD, HUF, USD, or GBP), as well as deterministic checks comparing the invoice date against the claim's `submitted_date` if needed.
+- **Separate Fact Extraction from Policy Rules:** Right now, the model reads the receipt and applies the policy rules in a single step. One way of improving is splitting this into two stages: let the model purely extract structured line items from the PDF (each item's category, amount, night count, and flags like alcohol or personal use), and let plain Python code handle all the math, category totals, and threshold checks. That way, bigger part of processing is deterministic (but can be bad if there is a lot of policy rules because then it requires a lot of if-else asking in code base).
+- **Checkpointing & Resumable Runs:** Persist progress incrementally (or cache completed claim IDs) so that if a run is interrupted by a network drop or daily quota limit, rerunning resumes from the first unprocessed claim instead of re-spending API quota on already-completed rows (if even possible to process it in one quota span).
 
 ---
 
 ## Bonus: Protecting the Pipeline from Regressions
 
-To ensure prompt edits, model upgrades, or rule changes do not break existing behavior, I would implement an automated evaluation harness run in CI before merging changes:
+Some of the points I would consider if implementing regression protection:
 
-1. **Golden Evaluation Dataset:** Maintain a curated, version-controlled set of ~30–50 representative claims and PDFs (`eval/golden_claims.csv` + `eval/expected_results.csv`) covering every policy rule and edge case (client vs. solo meals, alcohol, disguised personal items, multi-night hotels, >200 EUR equipment, amount mismatches, duplicates across renamed files, and credit notes).
-2. **Deterministic Schema & Guardrail Unit Tests (`pytest`):** Run fast offline unit tests with mocked LLM responses to verify that Pydantic validation, duplicate content hashing, credit-note overrides, EUR rounding, and `429`/`503` retry logic never regress.
-3. **Automated Eval Benchmark & Accuracy Thresholds:** Run the pipeline against the golden dataset with `temperature=0` whenever the prompt, policy text, or model version changes, asserting:
-   - **100% pass rate** on strict rule outcomes (`decision` and `amount_eur`) for unambiguous policy cases.
-   - **Zero false approvals** on policy violations (alcohol, personal expenses, amount mismatches, duplicates, and credit notes).
-   - **LLM-as-a-Judge / Rubric Check** verifying that `MANUAL_REVIEW` explanations explicitly tell the human reviewer what to verify.
-4. **Versioned Prompts & Diff Reports:** Store prompts as versioned templates (`prompts/v1.txt`) and output a side-by-side diff report highlighting any claim whose `category` or `decision` changed compared to the baseline commit.
+1. Maintain set of representative claims and PDFs (for example: `eval/golden_claims.csv` + `eval/expected_results.csv`) covering all policy rules and edge cases.
+2. Make `pytest` tests if needed to confirm that pure Python part of system is working properly (especially if bigger part of system is pure Python code as mentioned earlier in text).
+3. On model, prompt or policy changes run processing on representative set and confirm that policy rules apply, along with having zero false approvals (since they are detrimental to system).
+4. Keep prompt changes history and running processing on multiple version confirming that results are the same (in case that policy rules does not change).
