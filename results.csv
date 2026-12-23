@@ -1,0 +1,41 @@
+id,category,amount_eur,decision,reasoning
+1,meal,22.00,REJECTED,"The receipt includes alcohol (draft beer and plum brandy), which violates company policy against reimbursing alcohol expenses."
+2,software,480.00,MANUAL_REVIEW,"The requested software amount is 480.00 EUR, which exceeds the 200 EUR threshold for automatic approval. A human reviewer should verify the business necessity of the development tool license."
+3,accommodation,110.00,APPROVED,The hotel accommodation charge of 110.00 EUR for one night is within the policy limit of 120.00 EUR per night and matches the receipt amount.
+4,meal,60.00,APPROVED,"The meal expense is 60.00 EUR, which is under the 80 EUR limit for client meals, and the client name Omega Ltd is provided."
+5,services,150.00,APPROVED,"The claim is for a conference room rental, which falls under services and is priced at 150.00 EUR, thus complying with the 200 EUR limit and matching the invoice total."
+6,meal,25.00,APPROVED,The claimed meal amount of 25.00 EUR matches the receipt total and is within the standard 30 EUR policy limit without any restricted items.
+7,software,80.00,APPROVED,"The claimed amount matches the invoice total of 80.00 EUR for a software license, which is below the 200 EUR threshold for software expenses. The description provides a clear business purpose."
+8,meal,18.00,MANUAL_REVIEW,"The meal amount is within the policy limit, but the reviewer must verify the duplicate submission flag since the same document appears across multiple claim IDs. Reviewer should check duplicate document also submitted in claim #23 (document_479.pdf)."
+9,meal,95.00,REJECTED,"The meal with a client is claimed at 95.00 EUR, which exceeds the 80 EUR policy limit for client meals."
+10,equipment,90.00,REJECTED,"The receipt contains personal or non-business items (video games and a game controller) instead of the claimed headset, violating company policy against personal expenses."
+11,services,60.00,REJECTED,"The claim uses a vague description of 'misc', which violates the company policy requiring a clear business purpose for every expense."
+12,equipment,200.00,APPROVED,The claimed amount matches the receipt total of 200.00 EUR for keyboard and mouse. Equipment purchases up to and including 200 EUR are approved under company policy.
+13,transport,30.00,MANUAL_REVIEW,The claimed amount of 30.00 EUR does not match the document total of 10.00 EUR. A human reviewer should verify the discrepancy in the submitted amount.
+14,software,49.00,APPROVED,"The claimed amount of 49.00 EUR matches the invoice total for the software icon pack license, which is well below the 200 EUR limit for software expenses."
+15,equipment,-20.00,MANUAL_REVIEW,The submitted claim is a credit note with a negative amount of -20.00 EUR for a returned item. The human reviewer must verify the credit note processing and ensure the refund is correctly applied to the employee's account.
+16,accommodation,115.00,APPROVED,The accommodation cost of 115.00 EUR for one night is within the 120 EUR policy limit and matches the submitted invoice.
+17,accommodation,140.00,MANUAL_REVIEW,"The receipt contains multiple categories including accommodation (110.00 EUR), a meal (20.00 EUR), and transport/parking (10.00 EUR) totaling 140.00 EUR, which exceeds the single-night accommodation limit of 120.00 EUR. A human reviewer should verify how the multi-category invoice is allocated and if the total complies with individual expense limits."
+18,equipment,450.00,MANUAL_REVIEW,"The claimed amount is 450.00 EUR for equipment, which exceeds the 200 EUR threshold. A human reviewer should verify the purchase of the laptop for business use."
+19,meal,24.80,APPROVED,The meal expense includes the client's name and is within the 80 EUR limit for client meals. The claimed amount matches the receipt total of 24.80 EUR.
+20,transport,14.00,APPROVED,The taxi ride is approved as public or business transport since it meets the policy and the claimed amount matches the receipt total of 14.00 EUR.
+21,services,40.00,MANUAL_REVIEW,"The claim amount matches the receipt and the service category is valid, but the submission is flagged as a duplicate across multiple claim IDs. A human reviewer must verify if this is a duplicate submission. Reviewer should check duplicate document also submitted in claim #25 (document_382.pdf)."
+22,accommodation,300.00,REJECTED,"The accommodation cost is 150.00 EUR per night, which exceeds the policy limit of 120.00 EUR per night."
+23,meal,18.00,MANUAL_REVIEW,"The meal expense is within the 30 EUR limit, but the duplicate submission flag indicates identical receipt content appears across claim IDs 8 and 23. A human reviewer must verify if this is a duplicate submission. Reviewer should check duplicate document also submitted in claim #8 (document_391.pdf)."
+24,transport,9.00,APPROVED,"The public transport expense is fully compliant, with the claimed amount matching the receipt total."
+25,services,40.00,MANUAL_REVIEW,"The claimed amount matches the document and the service cost is within the limit, but the duplicate submission flag indicates identical receipt content appears across multiple claims. The human reviewer should verify if this is a duplicate submission. Reviewer should check duplicate document also submitted in claim #21 (document_299.pdf)."
+26,software,150.00,APPROVED,The claimed amount matches the document total and the largest line item falls under software and education up to 200 EUR.
+27,services,100.00,APPROVED,"The translation service expense is within the 200 EUR threshold for services, has a clear business purpose, and matches the claimed amount."
+28,meal,40.00,REJECTED,"The regular meal total is 40.00 EUR, which exceeds the 30.00 EUR limit for non-client meals."
+29,other,45.00,REJECTED,"The claim uses a vague description ('Expenses') with generic items that fail to provide a clear business purpose, violating company policy."
+30,equipment,530.00,MANUAL_REVIEW,"The total amount is 530.00 EUR and the largest line item is the laptop for 400.00 EUR. Because equipment and software items exceed the 200 EUR threshold, a human reviewer must check the purchase details."
+31,services,35.00,APPROVED,"The claim is for a coworking day pass totaling 35.00 EUR, which falls under services and is well below the 200 EUR limit. The description clearly states the business purpose and matches the invoice amount."
+32,transport,12.00,APPROVED,"The claim is for public transport with a clear business purpose, and the amount matches the attached bus ticket."
+33,transport,12.00,REJECTED,"The taxi receipt is for a late-night ride at 03:10 on a weekend, which constitutes personal leisure rather than a legitimate business purpose."
+34,equipment,150.00,APPROVED,"The claimed amount matches the document total for a 24 inch monitor, which falls under the 200 EUR threshold for equipment and includes a clear business purpose."
+35,software,-12.00,MANUAL_REVIEW,The submitted document is a credit note indicating a negative amount of -12.00 EUR. A human reviewer must verify this credit note before processing.
+36,services,120.00,APPROVED,"The workshop room rental is categorized under services and costs 120.00 EUR, which is within the 200 EUR limit for services and matches the claimed amount."
+37,transport,59.90,APPROVED,The claim is for public transport with a clear business purpose and the claimed amount matches the receipt total of 59.90 EUR.
+38,software,12.00,APPROVED,"The claim is for a software license costing 12.00 EUR, which is below the 200 EUR threshold for software expenses and matches the attached document total."
+39,transport,30.00,APPROVED,Public transport expenses such as a monthly city transport pass are always approved under company policy. The claimed amount of 30.00 EUR correctly matches the attached document total.
+40,meal,6.00,APPROVED,The meal expense claim of 6.00 EUR matches the document total and is well within the 30 EUR policy limit. The description indicates a business purpose.
